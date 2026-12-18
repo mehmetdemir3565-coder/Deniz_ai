@@ -13,7 +13,7 @@ CORS(app)
 
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
-MODELLER = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+MODELLER = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
 
 @app.route("/")
 def index():
@@ -39,7 +39,6 @@ def sor():
                 parcalar.append(types.Part.from_bytes(data=resim_byte, mime_type=resim_turu))
                 
             if mesaj.get("metin"):
-                # DÜZELTİLEN SATIR: Metni types.Part.from_text ile ekliyoruz
                 parcalar.append(types.Part.from_text(text=mesaj["metin"]))
                 
             if parcalar:
@@ -65,9 +64,9 @@ def sor():
             except Exception as e:
                 son_hata = str(e)
                 if "503" in son_hata or "UNAVAILABLE" in son_hata or "429" in son_hata:
-                    time.sleep(1)
+                    time.sleep(2)
                     continue
-                break
+                continue
 
         return jsonify({"hata": f"Yapay zeka yanıt veremedi: {son_hata}"}), 500
 
