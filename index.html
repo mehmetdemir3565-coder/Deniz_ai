@@ -1,41 +1,4 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DenizAI - Sohbet & Matematik Asistanı</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-        body { background-color: #0b1120; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
-        header { background-color: #1e293b; padding: 15px 20px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-        .header-title { text-align: left; }
-        header h1 { color: #38bdf8; font-size: 1.5rem; }
-        header p { color: #94a3b8; font-size: 0.8rem; margin-top: 2px; }
-        .new-chat-btn { background-color: #334155; color: #f8fafc; border: 1px solid #475569; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
-        .new-chat-btn:hover { background-color: #475569; }
-        #chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; max-width: 850px; width: 100%; margin: 0 auto; }
-        .message { padding: 14px 18px; border-radius: 14px; max-width: 80%; line-height: 1.6; white-space: pre-wrap; }
-        .user { background-color: #0284c7; color: white; align-self: flex-end; }
-        .bot { background-color: #1e293b; color: #e2e8f0; align-self: flex-start; border: 1px solid #334155; }
-        .chat-img { max-width: 250px; border-radius: 10px; margin-bottom: 8px; display: block; border: 1px solid rgba(255,255,255,0.2); }
-        #preview-bar { background-color: #1e293b; padding: 8px 15px; border-top: 1px solid #334155; display: none; justify-content: center; }
-        .preview-content { max-width: 850px; width: 100%; display: flex; align-items: center; gap: 10px; color: #38bdf8; font-size: 0.9rem; }
-        #preview-img { height: 50px; border-radius: 6px; border: 1px solid #38bdf8; }
-        .remove-img { background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
-        #input-area { background-color: #1e293b; padding: 15px; border-top: 1px solid #334155; display: flex; justify-content: center; }
-        .input-container { display: flex; gap: 10px; max-width: 850px; width: 100%; align-items: center; }
-        input[type="text"] { flex: 1; padding: 14px; border-radius: 10px; border: 1px solid #475569; background-color: #0f172a; color: white; font-size: 1rem; }
-        .upload-btn { padding: 14px 16px; background-color: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 10px; cursor: pointer; font-weight: bold; }
-        .upload-btn:hover { background-color: #475569; }
-        #send-btn { padding: 14px 28px; background-color: #38bdf8; color: #0f172a; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
-    </style>
-</head>
-<body>
-<header>
-    <div class="header-title">
-        <h1>🌊 DenizAI</h1>
-        <p>Samimi Sohbet Arkadaşın & Matematik Çözücü</p>
-    </div>
+
     <button class="new-chat-btn" onclick="resetChat()">+ Yeni Sohbet</button>
 </header>
 <div id="chat-box">
@@ -45,7 +8,7 @@
 <div id="preview-bar">
     <div class="preview-content">
         <img id="preview-img" src="">
-        <span>Görsel eklendi</span>
+        <span>Görsel hazır</span>
         <button class="remove-img" onclick="clearImage()">İptal Et</button>
     </div>
 </div>
@@ -62,27 +25,47 @@
 <script>
     let sohbetGecmisi = [];
     let selectedBase64 = null;
-    let selectedMimeType = null;
+    let selectedMimeType = "image/jpeg";
     let selectedDataUrl = null;
 
+    // Resmi göndermeden önce sunucuyu yormayacak boyuta sıkıştırır
     function previewImage(event) {
         const file = event.target.files[0];
         if (!file) return;
 
-        selectedMimeType = file.type;
         const reader = new FileReader();
         reader.onload = function(e) {
-            selectedDataUrl = e.target.result;
-            selectedBase64 = selectedDataUrl.split(",")[1];
-            document.getElementById("preview-img").src = selectedDataUrl;
-            document.getElementById("preview-bar").style.display = "flex";
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement("canvas");
+                const MAX_WIDTH = 1024;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, width, height);
+
+                selectedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
+                selectedBase64 = selectedDataUrl.split(",")[1];
+                selectedMimeType = "image/jpeg";
+
+                document.getElementById("preview-img").src = selectedDataUrl;
+                document.getElementById("preview-bar").style.display = "flex";
+            };
+            img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     }
 
     function clearImage() {
         selectedBase64 = null;
-        selectedMimeType = null;
         selectedDataUrl = null;
         document.getElementById("image-input").value = "";
         document.getElementById("preview-bar").style.display = "none";
@@ -104,7 +87,6 @@
         const gonderilecekMetin = userText || "Bu resimdeki soruyu inceleyip adım adım çözer misin?";
         appendMessage(userText || "Bu soruyu çözer misin?", "user", selectedDataUrl);
         
-        // Kullanıcının mesajını hafızaya kaydet
         sohbetGecmisi.push({ rol: "user", metin: gonderilecekMetin });
 
         const gonderilecekResim = selectedBase64;
@@ -131,7 +113,6 @@
             if (data.cevap) {
                 let temizCevap = data.cevap.replace(/\$|\*/g, "").replace(/\\times/g, "x");
                 appendMessage(temizCevap, "bot");
-                // Yapay zekanın cevabını da hafızaya kaydet
                 sohbetGecmisi.push({ rol: "model", metin: temizCevap });
             } else {
                 appendMessage("Hata: " + data.hata, "bot");
@@ -139,7 +120,7 @@
             }
         } catch (error) {
             chatBox.removeChild(loadingDiv);
-            appendMessage("Bağlantı sorunu oluştu, tekrar dener misin?", "bot");
+            appendMessage("Sunucu şu an uyanıyor veya meşgul. Lütfen 5 saniye bekleyip tekrar gönder!", "bot");
             sohbetGecmisi.pop();
         }
         sendBtn.disabled = false;
