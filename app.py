@@ -8,13 +8,11 @@ from google import genai
 from google.genai import types
 
 app = Flask(__name__)
-# Büyük resim verilerinin reddedilmemesi için 16 MB sınırı koyuyoruz
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 CORS(app)
 
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
-# En hızlı ve görsel yeteneği yüksek modeller
 MODELLER = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
 
 @app.route("/")
@@ -26,7 +24,7 @@ def sor():
     try:
         veri = request.get_json(silent=True)
         if not veri:
-            return jsonify({"hata": "Sunucuya boş veya bozuk veri ulaştı."}), 400
+            return jsonify({"hata": "Sunucuya boş veri ulaştı."}), 400
 
         gecmis = veri.get("gecmis", [])
         resim_verisi = veri.get("resim", None)
@@ -41,7 +39,8 @@ def sor():
                 parcalar.append(types.Part.from_bytes(data=resim_byte, mime_type=resim_turu))
                 
             if mesaj.get("metin"):
-                parcalar.append(mesaj["metin"])
+                # DÜZELTİLEN SATIR: Metni types.Part.from_text ile ekliyoruz
+                parcalar.append(types.Part.from_text(text=mesaj["metin"]))
                 
             if parcalar:
                 icerikler.append(types.Content(role=mesaj["rol"], parts=parcalar))
