@@ -2,13 +2,17 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>DenizAI - Matematik & Geometri Çözücü</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DenizAI - Sohbet & Matematik Asistanı</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
         body { background-color: #0b1120; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
-        header { background-color: #1e293b; padding: 18px; text-align: center; border-bottom: 1px solid #334155; }
-        header h1 { color: #38bdf8; font-size: 1.6rem; }
-        header p { color: #94a3b8; font-size: 0.85rem; margin-top: 4px; }
+        header { background-color: #1e293b; padding: 15px 20px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+        .header-title { text-align: left; }
+        header h1 { color: #38bdf8; font-size: 1.5rem; }
+        header p { color: #94a3b8; font-size: 0.8rem; margin-top: 2px; }
+        .new-chat-btn { background-color: #334155; color: #f8fafc; border: 1px solid #475569; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
+        .new-chat-btn:hover { background-color: #475569; }
         #chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; max-width: 850px; width: 100%; margin: 0 auto; }
         .message { padding: 14px 18px; border-radius: 14px; max-width: 80%; line-height: 1.6; white-space: pre-wrap; }
         .user { background-color: #0284c7; color: white; align-self: flex-end; }
@@ -28,17 +32,20 @@
 </head>
 <body>
 <header>
-    <h1>🌊 DenizAI</h1>
-    <p>Zorlu Matematik & Geometri Çözücü</p>
+    <div class="header-title">
+        <h1>🌊 DenizAI</h1>
+        <p>Samimi Sohbet Arkadaşın & Matematik Çözücü</p>
+    </div>
+    <button class="new-chat-btn" onclick="resetChat()">+ Yeni Sohbet</button>
 </header>
 <div id="chat-box">
-    <div class="message bot">Merhaba! Ben DenizAI. Bana zorlu geometri sorularının fotoğrafını gönderebilir veya istediğin soruyu yazabilirsin!</div>
+    <div class="message bot">Selam! Ben DenizAI. Nasılsın? İstersen havadan sudan sohbet edelim, istersen zorlu matematik ve geometri sorularını birlikte çözelim!</div>
 </div>
 
 <div id="preview-bar">
     <div class="preview-content">
         <img id="preview-img" src="">
-        <span>Soru görseli seçildi</span>
+        <span>Görsel eklendi</span>
         <button class="remove-img" onclick="clearImage()">İptal Et</button>
     </div>
 </div>
@@ -46,13 +53,14 @@
 <div id="input-area">
     <div class="input-container">
         <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="previewImage(event)">
-        <button class="upload-btn" onclick="document.getElementById('image-input').click()">📎 Resim Seç</button>
-        <input type="text" id="user-input" placeholder="Sorunu yaz veya resim seçip gönder..." onkeypress="if(event.key === 'Enter') sendMessage()">
+        <button class="upload-btn" onclick="document.getElementById('image-input').click()">📎 Resim</button>
+        <input type="text" id="user-input" placeholder="Bir şeyler yaz veya soru fotoğrafı ekle..." onkeypress="if(event.key === 'Enter') sendMessage()">
         <button id="send-btn" onclick="sendMessage()">Gönder</button>
     </div>
 </div>
 
 <script>
+    let sohbetGecmisi = [];
     let selectedBase64 = null;
     let selectedMimeType = null;
     let selectedDataUrl = null;
@@ -80,6 +88,11 @@
         document.getElementById("preview-bar").style.display = "none";
     }
 
+    function resetChat() {
+        sohbetGecmisi = [];
+        document.getElementById("chat-box").innerHTML = '<div class="message bot">Tertemiz bir sayfa açtık! Nereden başlayalım?</div>';
+    }
+
     async function sendMessage() {
         const inputField = document.getElementById("user-input");
         const sendBtn = document.getElementById("send-btn");
@@ -88,23 +101,26 @@
 
         if (!userText && !selectedBase64) return;
 
-        // Kullanıcı mesajını ve varsa resmini ekrana ekle
-        appendMessage(userText || "Bu geometri sorusunu çözer misin?", "user", selectedDataUrl);
+        const gonderilecekMetin = userText || "Bu resimdeki soruyu inceleyip adım adım çözer misin?";
+        appendMessage(userText || "Bu soruyu çözer misin?", "user", selectedDataUrl);
         
+        // Kullanıcının mesajını hafızaya kaydet
+        sohbetGecmisi.push({ rol: "user", metin: gonderilecekMetin });
+
         const gonderilecekResim = selectedBase64;
         const gonderilecekTur = selectedMimeType;
 
         inputField.value = "";
         clearImage();
         sendBtn.disabled = true;
-        const loadingDiv = appendMessage("DenizAI şekli inceliyor ve çözüyor...", "bot");
+        const loadingDiv = appendMessage("DenizAI yazıyor...", "bot");
 
         try {
             const response = await fetch("/sor", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ 
-                    mesaj: userText,
+                    gecmis: sohbetGecmisi,
                     resim: gonderilecekResim,
                     resim_turu: gonderilecekTur
                 })
@@ -112,15 +128,22 @@
             const data = await response.json();
             chatBox.removeChild(loadingDiv);
             
-            let temizCevap = data.cevap || ("Hata: " + data.hata);
-            temizCevap = temizCevap.replace(/\$|\*/g, "").replace(/\\times/g, "x");
-            
-            appendMessage(temizCevap, "bot");
+            if (data.cevap) {
+                let temizCevap = data.cevap.replace(/\$|\*/g, "").replace(/\\times/g, "x");
+                appendMessage(temizCevap, "bot");
+                // Yapay zekanın cevabını da hafızaya kaydet
+                sohbetGecmisi.push({ rol: "model", metin: temizCevap });
+            } else {
+                appendMessage("Hata: " + data.hata, "bot");
+                sohbetGecmisi.pop();
+            }
         } catch (error) {
             chatBox.removeChild(loadingDiv);
-            appendMessage("Sunucu bağlantısı kurulamadı. app.py dosyasının çalıştığından emin ol.", "bot");
+            appendMessage("Bağlantı sorunu oluştu, tekrar dener misin?", "bot");
+            sohbetGecmisi.pop();
         }
         sendBtn.disabled = false;
+        inputField.focus();
     }
 
     function appendMessage(text, sender, imgUrl = null) {
