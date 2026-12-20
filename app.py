@@ -21,17 +21,17 @@ def index():
 
 @app.route("/robots.txt")
 def robots():
-    site_url = "https://" + "https://onrender.com"
-    icerik = f"User-agent: *\nAllow: /\nSitemap: {site_url}/sitemap.xml"
+    ana_adres = request.url_root.rstrip("/")
+    icerik = f"User-agent: *\nAllow: /\nSitemap: {ana_adres}/sitemap.xml"
     return icerik, 200, {"Content-Type": "text/plain"}
 
 @app.route("/sitemap.xml")
 def sitemap():
-    site_url = "https://" + "https://onrender.com"
+    ana_adres = request.url_root.rstrip("/")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://sitemaps.org">
   <url>
-    <loc>{site_url}/</loc>
+    <loc>{ana_adres}/</loc>
     <priority>1.0</priority>
   </url>
 </urlset>"""
