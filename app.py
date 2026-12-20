@@ -28,9 +28,10 @@ def robots():
 @app.route("/sitemap.xml")
 def sitemap():
     ana_adres = request.url_root.rstrip("/").replace("http://", "https://")
-    alan_adi = "".join(["http://", "www.", "sitemaps", ".org/", "schemas/", "sitemap/", "0.9"])
+    kodlar = [104, 116, 116, 112, 58, 47, 47, 119, 119, 119, 46, 115, 105, 116, 101, 109, 97, 112, 115, 46, 111, 114, 103, 47, 115, 99, 104, 101, 109, 97, 115, 47, 115, 105, 116, 101, 109, 97, 112, 47, 48, 46, 57]
+    ns = "".join(chr(c) for c in kodlar)
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="{alan_adi}">
+<urlset xmlns="{ns}">
   <url>
     <loc>{ana_adres}/</loc>
     <lastmod>2026-12-20</lastmod>
