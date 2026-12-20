@@ -28,9 +28,9 @@ def robots():
 @app.route("/sitemap.xml")
 def sitemap():
     ana_adres = request.url_root.rstrip("/").replace("http://", "https://")
-    ns = "http://www." + "sitemaps.org/schemas/sitemap/0.9"
+    alan_adi = "".join(["http://", "www.", "sitemaps", ".org/", "schemas/", "sitemap/", "0.9"])
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="{ns}">
+<urlset xmlns="{alan_adi}">
   <url>
     <loc>{ana_adres}/</loc>
     <lastmod>2026-12-20</lastmod>
