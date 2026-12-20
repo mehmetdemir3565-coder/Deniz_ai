@@ -83,5 +83,19 @@ def sor():
         return jsonify({"hata": f"Sunucu içi hata: {str(e)}"}), 500
 
 if __name__ == "__main__":
+    @app.route("/robots.txt")
+def robots():
+    return "User-agent: *\nAllow: /\nSitemap: https://onrender.com", 200, {"Content-Type": "text/plain"}
+
+@app.route("/sitemap.xml")
+def sitemap():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url>
+    <loc>https://onrender.com</loc>
+    <priority>1.0</priority>
+  </url>
+</urlset>"""
+    return xml, 200, {"Content-Type": "application/xml"}
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
