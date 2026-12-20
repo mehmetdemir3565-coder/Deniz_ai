@@ -33,7 +33,7 @@ def sitemap():
 <urlset xmlns="{ns}">
   <url>
     <loc>{ana_adres}/</loc>
-    <priority>1.0</priority>
+    <lastmod>2026-12-20</lastmod>
   </url>
 </urlset>"""
     return xml, 200, {"Content-Type": "application/xml"}
