@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DenizAI - Sohbet & Matematik Asistanı</title>
-    <meta name="google-site-verification" content="yjasc9FQ3B5CMULb0cybx06Nric_e4ldKw1TpXA2o-o" />
-     <meta name="description" content="DenizAI, zorlu matematik ve geometri sorularını fotoğrafından çözen, derslere yardımcı olan ve sohbet eden ücretsiz yapay zeka asistanıdır.">
-    <meta name="keywords" content="DenizAI, deniz ai, yapay zeka, matematik çözücü, geometri çözücü, sohbet botu">
+    <title>DenizAI - Ücretsiz Yapay Zeka Sohbet ve Matematik Çözücü</title>
+    <meta name="description" content="DenizAI resmi web sitesi. Zorlu matematik ve geometri sorularını fotoğrafından çözen, derslere yardımcı olan ve sohbet eden ücretsiz Türkçe yapay zeka asistanı.">
+    <meta name="keywords" content="DenizAI, Deniz AI, denizai, yapay zeka, ücretsiz yapay zeka, matematik çözücü, geometri çözücü">
+    <meta name="robots" content="index, follow">
+    
+    <!-- EĞER GOOGLE DOĞRULAMA KODUN VARSA HEMEN AŞAĞIYA YAPIŞTIR -->
+
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #0b1120 !important; color: #f8fafc !important; display: flex; flex-direction: column; height: 100vh; }
@@ -25,7 +28,7 @@
         .preview-content { max-width: 850px; width: 100%; display: flex; align-items: center; gap: 10px; color: #38bdf8; font-size: 0.9rem; }
         #preview-img { height: 50px; border-radius: 6px; border: 1px solid #38bdf8; }
         .remove-img { background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
-        #input-area { background-color: #1e293b; padding: 15px; border-top: 1px solid #334155; display: flex; justify-content: center; }
+        #input-area { background-color: #1e293b; padding: 15px; border-top: 1px solid #334155; display: flex; flex-direction: column; align-items: center; }
         .input-container { display: flex; gap: 10px; max-width: 850px; width: 100%; align-items: center; }
         input[type="text"] { flex: 1; padding: 14px; border-radius: 10px; border: 1px solid #475569; background-color: #0f172a; color: white; font-size: 1rem; outline: none; }
         input[type="text"]:focus { border-color: #38bdf8; }
@@ -34,18 +37,19 @@
         #send-btn { padding: 14px 28px; background-color: #38bdf8; color: #0f172a; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; }
         #send-btn:hover { background-color: #7dd3fc; }
         #send-btn:disabled { background-color: #475569; cursor: not-allowed; }
+        footer { text-align: center; font-size: 0.75rem; color: #64748b; margin-top: 8px; max-width: 850px; }
     </style>
 </head>
 <body>
 <header>
     <div class="header-title">
         <h1>🌊 DenizAI</h1>
-        <p>Samimi Sohbet Arkadaşın & Matematik Çözücü</p>
+        <p>Dersler, Tarifler, Matematik & Günlük Yaşam Asistanın</p>
     </div>
     <button class="new-chat-btn" onclick="resetChat()">+ Yeni Sohbet</button>
 </header>
 <div id="chat-box">
-    <div class="message bot">Selam! Ben DenizAI. Nasılsın? İstersen havadan sudan sohbet edelim, istersen zorlu matematik ve geometri sorularını birlikte çözelim!</div>
+    <div class="message bot">Selam! Ben DenizAI. İstersen sohbet edelim, istersen matematik, fen, sosyal, Türkçe sorularını çözelim ya da akşam ne pişireceğine karar verelim! Nasıl yardımcı olayım?</div>
 </div>
 
 <div id="preview-bar">
@@ -60,9 +64,12 @@
     <div class="input-container">
         <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="previewImage(event)">
         <button class="upload-btn" onclick="document.getElementById('image-input').click()">📎 Resim</button>
-        <input type="text" id="user-input" placeholder="Bir şeyler yaz veya soru fotoğrafı ekle..." onkeypress="if(event.key === 'Enter') sendMessage()">
+        <input type="text" id="user-input" placeholder="DenizAI'ye bir soru sor veya fotoğraf ekle..." onkeypress="if(event.key === 'Enter') sendMessage()">
         <button id="send-btn" onclick="sendMessage()">Gönder</button>
     </div>
+    <footer>
+        <strong>DenizAI</strong> — Ücretsiz Türkçe Yapay Zeka Sohbet Botu, Fotoğraflı Matematik & Geometri Soru Çözücü Asistanı.
+    </footer>
 </div>
 
 <script>
