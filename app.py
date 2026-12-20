@@ -21,15 +21,16 @@ def index():
 
 @app.route("/robots.txt")
 def robots():
-    ana_adres = request.url_root.rstrip("/")
+    ana_adres = request.url_root.rstrip("/").replace("http://", "https://")
     icerik = f"User-agent: *\nAllow: /\nSitemap: {ana_adres}/sitemap.xml"
     return icerik, 200, {"Content-Type": "text/plain"}
 
 @app.route("/sitemap.xml")
 def sitemap():
-    ana_adres = request.url_root.rstrip("/")
+    ana_adres = request.url_root.rstrip("/").replace("http://", "https://")
+    ns = "http://www." + "sitemaps.org/schemas/sitemap/0.9"
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
+<urlset xmlns="{ns}">
   <url>
     <loc>{ana_adres}/</loc>
     <priority>1.0</priority>
